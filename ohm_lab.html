@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Διερευνητικό Εργαστήριο: Νόμος του Ohm</title>
+  <style>
+    :root{--bg:#f6f9fb;--card:#ffffff;--accent:#0b66c3;--muted:#6b7280}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial; background:var(--bg); margin:0; color:#111}
+    header{background:linear-gradient(90deg,#0b66c3 0%, #3aa0ff 100%); color:white; padding:16px}
+    .wrap{max-width:1100px;margin:18px auto;padding:0 16px}
+    h1{margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:16px;margin-top:16px}
+    .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+    .controls label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .row{display:flex;gap:8px;align-items:center}
+    input[type=range]{width:100%}
+    .big-num{font-weight:700;font-size:20px}
+    .meters{display:flex;gap:10px;margin-top:8px}
+    .meter{flex:1;padding:8px;border-radius:8px;background:#f3f6fb;text-align:center}
+    .btn{background:var(--accent);color:white;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+    .btn.secondary{background:#e6eefc;color:var(--accent)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:6px;border-bottom:1px solid #eee;text-align:left}
+    #circuit{width:100%;height:220px}
+    canvas{border-radius:8px;background:white}
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .tasks{font-size:14px;line-height:1.4}
+    @media(max-width:950px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap"><h1>Διερευνητικό Εργαστήριο — Νόμος του Ohm</h1></div>
+  </header>
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Περιβάλλον προσομοίωσης</h2>
+        <div id="circuit"></div>
+        <div class="controls" style="margin-top:12px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="flex:1">
+              <label>Τάση (V): <span id="Vval" class="big-num">6.0 V</span></label>
+              <input id="V" type="range" min="0" max="12" step="0.1" value="6">
+            </div>
+            <div style="width:130px">
+              <label>Αντίσταση (Ω): <span id="Rval" class="big-num">100 Ω</span></label>
+              <input id="R" type="range" min="1" max="1000" step="1" value="100">
+            </div>
+          </div>
+          <div class="meters">
+            <div class="meter">
+              <div style="font-size:12px;color:var(--muted)">Ρεύμα (A)</div>
+              <div id="Iread" style="font-size:18px;font-weight:700">0.060 A</div>
+            </div>
+            <div class="meter">
+              <div style="font-size:12px;color:var(--muted)">Voltμετρητής (V)</div>
+              <div id="Vread" style="font-size:18px;font-weight:700">6.00 V</div>
+            </div>
+            <div class="meter">
+              <div style="font-size:12px;color:var(--muted)">Αμπερόμετρο (A)</div>
+              <div id="Aread" style="font-size:18px;font-weight:700">0.060 A</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <button id="measure" class="btn">Καταγραφή μέτρησης</button>
+            <button id="clear" class="btn secondary">Καθαρισμός</button>
+            <div style="flex:1"></div>
+            <label style="font-size:13px;color:var(--muted)">Προσομοίωση θορύβου
+              <input id="noise" type="checkbox" style="margin-left:8px"></label>
+          </div>
+        </div>
+        <h3 style="margin-top:12px">Πίνακας μετρήσεων</h3>
+        <div style="max-height:180px;overflow:auto;margin-top:8px">
+          <table id="log">
+            <thead><tr><th>#</th><th>V (V)</th><th>I (A)</th><th>Υπολογισμένη R (Ω)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <aside class="card">
+        <h2>Γραφική απεικόνιση & Εργασίες</h2>
+        <canvas id="plot" width="380" height="240"></canvas>
+        <div style="margin-top:12px">
+          <button id="export" class="btn" style="width:100%">Εξαγωγή CSV</button>
+        </div>
+        <div style="margin-top:14px" class="tasks">
+          <strong>Μαθησιακοί στόχοι</strong>
+          <ol>
+            <li>Να διερευνήσετε τη σχέση V — I και να επαληθεύσετε ότι V = I·R.</li>
+            <li>Να μετρήσετε V και I για διάφορες τιμές R και να υπολογίσετε την αντίσταση.</li>
+            <li>Να φτιάξετε διάγραμμα V έναντι I και να βρείτε την κλίση (R).</li>
+          </ol>
+          <strong>Προτεινόμενα βήματα διερεύνησης</strong>
+          <ol>
+            <li>Ορίστε R στα 100 Ω. Μεταβάλλετε V από 0 σε 12 V και καταγράψτε 6 σημεία.</li>
+            <li>Επαναλάβετε για R = 220 Ω και R = 470 Ω.</li>
+            <li>Υπολογίστε την κλίση του γραφήματος V(I) με γραμμική προσαρμογή ή με απλό λόγο ΔV/ΔI.</li>
+          </ol>
+        </div>
+        <footer>
+          <div>Οδηγίες: Αλλαγή τάσης/αντίστασης με τα sliders. Πατήστε «Καταγραφή μέτρησης» για να προσθέσετε σημείο στο διάγραμμα.</div>
+        </footer>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const Vslider=document.getElementById('V'),Rslider=document.getElementById('R'),Vval=document.getElementById('Vval'),Rval=document.getElementById('Rval'),Iread=document.getElementById('Iread'),Vread=document.getElementById('Vread'),Aread=document.getElementById('Aread'),measureBtn=document.getElementById('measure'),clearBtn=document.getElementById('clear'),logBody=document.querySelector('#log tbody'),plot=document.getElementById('plot'),ctx=plot.getContext('2d'),exportBtn=document.getElementById('export'),noiseCbx=document.getElementById('noise');let measurements=[];function compute(){const V=parseFloat(Vslider.value),R=parseFloat(Rslider.value),I=R>0?V/R:0,noisyV=V+(noiseCbx.checked?(Math.random()-.5)*.06*V:0),noisyI=I+(noiseCbx.checked?(Math.random()-.5)*.06*I:0);return Vval.textContent=V.toFixed(1)+' V',Rval.textContent=R.toFixed(0)+' Ω',Vread.textContent=noisyV.toFixed(2)+' V',Iread.textContent=noisyI.toFixed(3)+' A',Aread.textContent=noisyI.toFixed(3)+' A',{V:noisyV,I:noisyI,R:R}}function redrawCircuit(){const c=document.getElementById('circuit');c.innerHTML='';const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');svg.setAttribute('width','100%'),svg.setAttribute('height','220');function line(e,t,i,a){const n=document.createElementNS(svgNS,'line');n.setAttribute('x1',e),n.setAttribute('y1',t),n.setAttribute('x2',i),n.setAttribute('y2',a),n.setAttribute('stroke','#333'),n.setAttribute('stroke-width',3),n.setAttribute('stroke-linecap','round'),svg.appendChild(n)}line(20,110,120,110),line(120,110,220,50),line(220,50,340,50),line(340,50,420,110),line(420,110,500,110),line(500,110,20,110);const rz=document.createElementNS(svgNS,'polyline'),rx=120,ry=110,pts=[];for(let e=0;e<8;e++)pts.push(140+15*e+','+(110+(e%2?-16:16)));rz.setAttribute('points',pts.join(' ')),rz.setAttribute('fill','none'),rz.setAttribute('stroke','#b34700'),rz.setAttribute('stroke-width','3'),svg.appendChild(rz);const b1=document.createElementNS(svgNS,'rect');b1.setAttribute('x',480),b1.setAttribute('y',80),b1.setAttribute('width',10),b1.setAttribute('height',60),b1.setAttribute('fill','#222');const b2=document.createElementNS(svgNS,'rect');b2.setAttribute('x',495),b2.setAttribute('y',95),b2.setAttribute('width',18),b2.setAttribute('height',30),b2.setAttribute('fill','#ddd'),svg.appendChild(b1),svg.appendChild(b2);const tv=document.createElementNS(svgNS,'text');tv.setAttribute('x',490),tv.setAttribute('y',75),tv.setAttribute('fill','#111'),tv.setAttribute('font-size','12'),tv.textContent=parseFloat(Vslider.value).toFixed(1)+' V',svg.appendChild(tv);const tr=document.createElementNS(svgNS,'text');tr.setAttribute('x',200),tr.setAttribute('y',140),tr.setAttribute('fill','#444'),tr.setAttribute('font-size','12'),tr.textContent='R = '+parseFloat(Rslider.value).toFixed(0)+' Ω',svg.appendChild(tr),c.appendChild(svg)}function addMeasurement(){const{V:e,I:t,R:i}=compute(),a=measurements.length+1,n=0!==t?e/t:1/0;measurements.push({V:parseFloat(e.toFixed(3)),I:parseFloat(t.toFixed(6)),R:parseFloat(n.toFixed(2))});const o=document.createElement('tr');o.innerHTML=`<td>${a}</td><td>${e.toFixed(3)}</td><td>${t.toFixed(6)}</td><td>${1/0===n?'—':n.toFixed(2)}</td>`,logBody.appendChild(o),drawPlot()}function clearMeasurements(){measurements=[],logBody.innerHTML='',drawPlot()}function drawPlot(){const e=plot.width,t=plot.height;ctx.clearRect(0,0,e,t),ctx.beginPath(),ctx.moveTo(40,10),ctx.lineTo(40,t-30),ctx.lineTo(e-10,t-30),ctx.strokeStyle='#333',ctx.lineWidth=1,ctx.stroke(),ctx.fillStyle='#333',ctx.font='12px sans-serif',ctx.fillText('I (A)',10,20),ctx.fillText('V (V)',e-40,t-10);if(0===measurements.length)return;const i=1.2*Math.max(...measurements.map(e=>e.I))||.01,a=1.2*Math.max(...measurements.map(e=>e.V))||1;ctx.fillStyle='#0b66c3',measurements.forEach(n=>{const o=40+n.I/i*(e-60),r=t-30-n.V/a*(t-50);ctx.beginPath(),ctx.arc(o,r,4,0,2*Math.PI),ctx.fill()});const n=measurements.reduce((e,t)=>e+t.V*t.I,0),o=measurements.reduce((e,t)=>e+t.I*t.I,0),r=o?n/o:0,s=0,c=i,d=r*c,l=40+(s/i)*(e-60),h=t-30-(0/a)*(t-50),p=40+(c/i)*(e-60),f=t-30-(d/a)*(t-50);ctx.beginPath(),ctx.moveTo(l,h),ctx.lineTo(p,f),ctx.strokeStyle='#b34700',ctx.lineWidth=2,ctx.stroke(),ctx.fillStyle='#111',ctx.font='13px sans-serif',ctx.fillText('Προσαρμογή: V = R_fit · I ; R_fit = '+(r?r.toFixed(1)+' Ω':'—'),50,20)}function exportCSV(){if(0===measurements.length)return alert('Δεν υπάρχουν μετρήσεις προς εξαγωγή');let e='index,V (V),I (A),R_calc (Ω)\n';measurements.forEach((t,i)=>{e+=`${i+1},${t.V},${t.I},${t.R}\n`});const t=new Blob([e],{type:'text/csv;charset=utf-8;'}),i=URL.createObjectURL(t),a=document.createElement('a');a.href=i,a.download='measurements_ohm_law.csv',document.body.appendChild(a),a.click(),a.remove(),URL.revokeObjectURL(i)}Vslider.addEventListener('input',()=>{compute(),redrawCircuit()}),Rslider.addEventListener('input',()=>{compute(),redrawCircuit()}),noiseCbx.addEventListener('change',()=>compute()),measureBtn.addEventListener('click',addMeasurement),clearBtn.addEventListener('click',()=>{confirm('Θέλετε να διαγράψετε όλες τις μετρήσεις;')&&clearMeasurements()}),exportBtn.addEventListener('click',exportCSV),compute(),redrawCircuit(),drawPlot();
+  </script>
+</body>
+</html>
